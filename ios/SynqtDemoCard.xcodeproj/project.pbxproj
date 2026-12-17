@@ -95,7 +95,7 @@
 			mainGroup = D0000000000000000000A001;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				D0000000000000000000L002 /* XCRemoteSwiftPackageReference "synqt-ios" */,
+				D0000000000000000000L002 /* XCRemoteSwiftPackageReference "synqt-ios-ui" */,
 				D0000000000000000000L001 /* XCRemoteSwiftPackageReference "synqt-ios-card" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -216,9 +216,9 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		D0000000000000000000L002 /* XCRemoteSwiftPackageReference "synqt-ios" */ = {
+		D0000000000000000000L002 /* XCRemoteSwiftPackageReference "synqt-ios-ui" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/synqt-pay/synqt-ios.git";
+			repositoryURL = "https://github.com/synqt-pay/synqt-ios-ui.git";
 			requirement = {
 				kind = upToNextMinorVersion;
 				minimumVersion = 0.1.0;
@@ -237,7 +237,7 @@
 /* Begin XCSwiftPackageProductDependency section */
 		D0000000000000000000C001 /* SynqtSDK */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = D0000000000000000000L002 /* XCRemoteSwiftPackageReference "synqt-ios" */;
+			package = D0000000000000000000L002 /* XCRemoteSwiftPackageReference "synqt-ios-ui" */;
 			productName = SynqtSDK;
 		};
 		D0000000000000000000C002 /* SynqtSDKCard */ = {

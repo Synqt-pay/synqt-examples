@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
-import 'package:synqt/synqt.dart';
+import 'package:synqt_ui/synqt_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 // The Payment Web App rejects non-https returnUrls; presentPaymentApp catches this one before it loads.

@@ -6,9 +6,9 @@ The examples install the public SDK packages (0.1.0), the way a merchant's app d
 
 | Platform | Package |
 |---|---|
-| Android | `com.synqt:synqt-android` on Maven Central |
-| iOS | `https://github.com/synqt-pay/synqt-ios` (Swift Package Manager) |
-| Flutter | `synqt` on pub.dev |
+| Android | `com.synqt:synqt-android-ui` on Maven Central (installs `synqt-android-core` with it) |
+| iOS | `https://github.com/synqt-pay/synqt-ios-ui` (Swift Package Manager; installs `synqt-ios-core` with it) |
+| Flutter | `synqt_ui` on pub.dev (with `synqt_core`) |
 | Web | `@synqt/js` on npm |
 
 Card payments come from SYNQT's card add-on, which is private and available to PCI DSS compliant merchants on request. Card mode is off by default; each platform below has an "Optional: card mode" section for those with access.
@@ -20,11 +20,13 @@ Use dummy payer details only (`test@example.com`, "Test Payer", `0000000000`). N
 For SDK development, each platform has a local switch that builds the SDKs from checkouts next to this repo instead of the published packages, so an SDK change shows up on the next build without releasing it. Clone the repos side by side under these folder names:
 
 ```
-android/        synqt-pay/synqt-android
+android-core/   synqt-pay/synqt-android-core
+android-ui/     synqt-pay/synqt-android-ui (installs synqt-android-core with it)
 android-card/   synqt-pay/synqt-android-card (private, card mode only)
-ios/            synqt-pay/synqt-ios
+ios/            synqt-pay/synqt-ios-ui (installs synqt-ios-core with it)
 ios-card/       synqt-pay/synqt-ios-card (private, card mode only)
-flutter/        synqt-pay/synqt-flutter
+flutter-core/   synqt-pay/synqt-flutter-core
+flutter-ui/     synqt-pay/synqt-flutter-ui
 flutter-card/   synqt-pay/synqt-flutter-card (private, card mode only)
 javascript/     synqt-pay/synqt-js
 synqt-examples/ this repo
@@ -38,9 +40,9 @@ Each platform section says how to turn the switch on.
 
 ### 1. Set up Android Studio and a device
 
-Install Android Studio with the Android SDK platform 37. Open `android/` (the folder with `settings.gradle.kts`) as a project and let Gradle sync. It installs `com.synqt:synqt-android` from Maven Central, with no token.
+Install Android Studio with the Android SDK platform 37. Open `android/` (the folder with `settings.gradle.kts`) as a project and let Gradle sync. It installs `com.synqt:synqt-android-ui` from Maven Central, which brings `com.synqt:synqt-android-core`, with no token.
 
-To build from the `android` checkout next to this repo instead, add `synqt.local=true` to `android/local.properties` or `~/.gradle/gradle.properties`, or pass `-Psynqt.local=true`. It is then included as a composite build. Create an emulator in Device Manager (a phone, and a Pixel Tablet to see the centred card), or connect a phone with USB debugging on.
+To build from the `android-core` and `android-ui` checkouts next to this repo instead, add `synqt.local=true` to `android/local.properties` or `~/.gradle/gradle.properties`, or pass `-Psynqt.local=true`. They are then included as composite builds. Create an emulator in Device Manager (a phone, and a Pixel Tablet to see the centred card), or connect a phone with USB debugging on.
 
 ### 2. Install the demo
 
@@ -59,7 +61,7 @@ Card mode needs access to SYNQT's private card add-on, for PCI DSS compliant mer
 
 ```sh
 ./gradlew installCardDebug -Psynqt.card=true   # or installBaseDebug
-./gradlew installCardDebug -Psynqt.card=true -Psynqt.local=true   # from the android and android-card checkouts, no token
+./gradlew installCardDebug -Psynqt.card=true -Psynqt.local=true   # from the android-core, android-ui and android-card checkouts, no token
 ```
 
 Both variants install as `com.synqt.demo`, so one replaces the other.
@@ -110,9 +112,9 @@ A payin ID can be used once. For another payment, get a new token (step 3), whic
 
 ### 1. Open the project
 
-Install Xcode 15 or later (the SDK is tested with Xcode 27.1). Open `ios/SynqtDemo.xcodeproj`. It installs the public package `synqt-ios` (0.1.0) from GitHub, with no account needed.
+Install Xcode 15 or later (the SDK is tested with Xcode 27.1). Open `ios/SynqtDemo.xcodeproj`. It installs the public package `synqt-ios-ui` (0.1.0) and its dependency `synqt-ios-core` from GitHub, with no account needed.
 
-To build from the `ios` checkout next to this repo instead, open `ios/SynqtDemoLocal.xcworkspace`. Its `Local/` folder links to the checkout under the published package name, so Xcode uses it in place of the released package. Open the `.xcodeproj` again to go back. From a terminal, use `-workspace SynqtDemoLocal.xcworkspace` in place of `-project SynqtDemo.xcodeproj`. Pick the `SynqtDemo` scheme and an iPhone or iPad simulator (an iPad shows the sheet as a centred card), or a device with your own signing team.
+To build from the `ios-ui` and `ios-core` checkouts next to this repo instead, open `ios/SynqtDemoLocal.xcworkspace`. Its `Local/` folder links to the checkout under the published package name, so Xcode uses it in place of the released package. Open the `.xcodeproj` again to go back. From a terminal, use `-workspace SynqtDemoLocal.xcworkspace` in place of `-project SynqtDemo.xcodeproj`. Pick the `SynqtDemo` scheme and an iPhone or iPad simulator (an iPad shows the sheet as a centred card), or a device with your own signing team.
 
 ### 2. Run the demo
 
@@ -126,7 +128,7 @@ xcrun simctl launch booted com.synqt.demo
 
 #### Optional: card mode
 
-Card mode needs access to SYNQT's private card add-on, for PCI DSS compliant merchants. Open `ios/SynqtDemoCard.xcodeproj` instead: it shares the same code, which turns CARD on when the add-on is linked, and also installs the private package `synqt-ios-card` from `https://github.com/synqt-pay/synqt-ios-card`. Sign in to a GitHub account with access in Xcode (**Settings > Accounts**), or have SSH or HTTPS git access for `xcodebuild`. To build from the `ios` and `ios-card` checkouts, open `ios/SynqtDemoCardLocal.xcworkspace`. From a terminal, use `-project SynqtDemoCard.xcodeproj` or `-workspace SynqtDemoCardLocal.xcworkspace` in the commands above.
+Card mode needs access to SYNQT's private card add-on, for PCI DSS compliant merchants. Open `ios/SynqtDemoCard.xcodeproj` instead: it shares the same code, which turns CARD on when the add-on is linked, and also installs the private package `synqt-ios-card` from `https://github.com/synqt-pay/synqt-ios-card`. Sign in to a GitHub account with access in Xcode (**Settings > Accounts**), or have SSH or HTTPS git access for `xcodebuild`. To build from the `ios-core`, `ios-ui` and `ios-card` checkouts, open `ios/SynqtDemoCardLocal.xcworkspace`. From a terminal, use `-project SynqtDemoCard.xcodeproj` or `-workspace SynqtDemoCardLocal.xcworkspace` in the commands above.
 
 ### 3. Get a token
 
@@ -177,7 +179,7 @@ A payin ID can be used once. For another payment, get a new token (step 3), whic
 `flutter/` is a plain test screen, the counterpart of the native demos. Its `lib/main.dart` also shows how to call each part of the SDK: `_payWithSheet`, `_payWithPaymentApp` and `_followStatus` are the places to start.
 
 1. Generate the platform folders once: `cd flutter && flutter create --org com.synqt --platforms=ios,android .` (they are not committed). The app then installs as `com.synqt.synqt_demo` on Android and `com.synqt.synqtDemo` on iOS. Delete the `README.md` and `test/` that `flutter create` adds, and add the INTERNET permission to `android/app/src/main/AndroidManifest.xml`.
-2. The demo installs `synqt` from pub.dev. To build from the `flutter` checkout next to this repo instead, run `cp pubspec_overrides.local.yaml pubspec_overrides.yaml && flutter pub get` in `flutter/`; delete `pubspec_overrides.yaml` and run `flutter pub get` to go back. It's gitignored.
+2. The demo installs `synqt_ui` from pub.dev, which brings `synqt_core`. To build from the `flutter-ui` and `flutter-core` checkouts next to this repo instead, run `cp pubspec_overrides.local.yaml pubspec_overrides.yaml && flutter pub get` in `flutter/`; delete `pubspec_overrides.yaml` and run `flutter pub get` to go back. It's gitignored.
 3. `flutter run` on a simulator, emulator or device.
 4. Get a token: on your Mac, run `SYNQT_MERCHANT=<Merchant ID> SYNQT_KEY=path/to/private-key.pem scripts/sandbox-token.sh 100 ZAR` and tap **Paste from script** (the iOS Simulator shares the Mac's clipboard; on Android, paste the JSON by hand). Or, for merchants without an RSA key, enter the merchant code and secret key and tap **Get token with secret key**. The secret key is deprecated by SYNQT and this shortcut is for testing only; it must never ship in a real app.
 5. Enter dummy payer details (such as `test@example.com`, never real customer data), tap **Available payment options**, pick a method and tap **Enter details and pay (SDK sheet)**. On Sandbox the amount decides the outcome: 51 or more succeeds, 3 to 19 fails.
@@ -192,7 +194,7 @@ flutter pub add synqt_card --git-url=git@github.com:synqt-pay/synqt-flutter-card
 flutter run -t card/main.dart
 ```
 
-This needs git access to the private repo (an SSH key, or a credential helper plus `git config --global url."https://github.com/".insteadOf git@github.com:`). To build from the `flutter` and `flutter-card` checkouts instead, run `cp pubspec_overrides.card.yaml pubspec_overrides.yaml` before the `flutter pub add` above; the override points both packages at the checkouts, so the git repo isn't fetched. Don't commit the `synqt_card` line `flutter pub add` writes into `pubspec.yaml`: run `flutter pub remove synqt_card` (and delete `pubspec_overrides.yaml`) to go back.
+This needs git access to the private repo (an SSH key, or a credential helper plus `git config --global url."https://github.com/".insteadOf git@github.com:`). To build from the `flutter-core`, `flutter-ui` and `flutter-card` checkouts instead, run `cp pubspec_overrides.card.yaml pubspec_overrides.yaml` before the `flutter pub add` above; the override points both packages at the checkouts, so the git repo isn't fetched. Don't commit the `synqt_card` line `flutter pub add` writes into `pubspec.yaml`: run `flutter pub remove synqt_card` (and delete `pubspec_overrides.yaml`) to go back.
 
 The Android demo's token script opens the demo over `adb` with the details filled in. The Flutter script copies them to the clipboard, as the iOS one does. **Paste from script** therefore works on the iOS Simulator only. On the Android emulator, type the details in or use **Get token with secret key**. The Flutter demo has no launch option for showing a sheet without a token, unlike the native demos' `SYNQT_DEMO_SHEET` and `--es sheet`. For screenshots, use the widget tests with `SYNQT_SHOTS` instead.
 

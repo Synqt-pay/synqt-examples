@@ -1,4 +1,6 @@
-# Copy to pubspec_overrides.yaml (gitignored) to build the demo from the SDK checkout next to this repo.
+# Copy to pubspec_overrides.yaml (gitignored) to build the demo from the SDK checkouts next to this repo.
 dependency_overrides:
-  synqt:
-    path: ../../flutter
+  synqt_ui:
+    path: ../../flutter-ui
+  synqt_core:
+    path: ../../flutter-core
