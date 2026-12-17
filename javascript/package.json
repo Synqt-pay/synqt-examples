@@ -1,11 +1,11 @@
 {
   "name": "synqt-web-demo",
   "private": true,
-  "description": "The SYNQT Web SDK demo page. `npm install` uses the published SDK, `npm run local` builds and links the checkout in ../../javascript.",
+  "description": "The SYNQT Web SDK demo page. `npm install` uses the published @synqt/ui (which brings @synqt/core), `npm run local` builds and links the checkouts in ../../javascript-core and ../../javascript-ui.",
   "scripts": {
-    "local": "npm --prefix ../../javascript run build && npm install --no-save ../../javascript"
+    "local": "(cd ../../javascript-core && npm install) && (cd ../../javascript-ui && npm install --no-save ../javascript-core && npm run build) && npm install --no-save ../../javascript-core ../../javascript-ui"
   },
   "dependencies": {
-    "@synqt/js": "^0.1.0"
+    "@synqt/ui": "^0.1.0"
   }
 }

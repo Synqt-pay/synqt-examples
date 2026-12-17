@@ -1,0 +1,1 @@
+../../../../ios-core/Package.swift

@@ -38,9 +38,13 @@ dependencyResolutionManagement {
 rootProject.name = "synqt-android-demo"
 
 if (synqtLocal) {
-    // Check out synqt-android as `android` (and synqt-android-card as `android-card`, for card mode) next to this repo.
-    includeBuild("../../android") {
-        dependencySubstitution { substitute(module("com.synqt:synqt-android")).using(project(":synqt-sdk")) }
+    // Check out synqt-android-core as `android-core` and synqt-android-ui as `android-ui` (and synqt-android-card as
+    // `android-card`, for card mode) next to the demos repo.
+    includeBuild("../../android-core") {
+        dependencySubstitution { substitute(module("com.synqt:synqt-android-core")).using(project(":synqt-sdk-core")) }
+    }
+    includeBuild("../../android-ui") {
+        dependencySubstitution { substitute(module("com.synqt:synqt-android-ui")).using(project(":synqt-sdk-ui")) }
     }
     if (synqtCard) {
         includeBuild("../../android-card") {

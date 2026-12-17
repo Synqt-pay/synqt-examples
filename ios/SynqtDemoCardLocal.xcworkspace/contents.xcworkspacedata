@@ -5,7 +5,10 @@
       location = "group:SynqtDemoCard.xcodeproj">
    </FileRef>
    <FileRef
-      location = "group:Local/synqt-ios">
+      location = "group:Local/synqt-ios-core">
+   </FileRef>
+   <FileRef
+      location = "group:Local/synqt-ios-ui">
    </FileRef>
    <FileRef
       location = "group:Local/synqt-ios-card">
