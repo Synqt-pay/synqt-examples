@@ -221,7 +221,7 @@
 			repositoryURL = "https://github.com/synqt-pay/synqt-ios-ui.git";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 0.1.0;
+				minimumVersion = 0.3.1;
 			};
 		};
 		D0000000000000000000L003 /* XCRemoteSwiftPackageReference "synqt-ios-core" */ = {
@@ -229,7 +229,7 @@
 			repositoryURL = "https://github.com/synqt-pay/synqt-ios-core.git";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 0.1.0;
+				minimumVersion = 0.3.1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

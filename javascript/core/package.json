@@ -6,6 +6,6 @@
     "local": "npm install --no-save ../../../javascript-core"
   },
   "dependencies": {
-    "@synqt/core": "^0.1.0"
+    "@synqt/core": "^0.3.1"
   }
 }
