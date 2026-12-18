@@ -9,13 +9,17 @@ plugins {
 // flavour with SYNQT's private card add-on, which needs access to it.
 // -Psynqt.local=true builds the SDKs from the checkouts next to this repo instead, so SDK changes show up
 // without publishing.
+// -Psynqt.core=true builds the core-only edition: no UI package, so no payment sheet or Payment Web App view. Card
+// mode builds it as a third flavour (core, base, card) and ignores this flag.
 val localProperties = java.util.Properties().apply {
     file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 fun flag(name: String) = (providers.gradleProperty(name).orNull ?: localProperties.getProperty(name)).toBoolean()
 val synqtLocal = flag("synqt.local")
 val synqtCard = flag("synqt.card")
+val synqtCore = flag("synqt.core") && !synqtCard
 gradle.extra["synqt.card"] = synqtCard // read by build.gradle.kts
+gradle.extra["synqt.core"] = synqtCore
 
 dependencyResolutionManagement {
     repositories {
@@ -39,11 +43,11 @@ rootProject.name = "synqt-android-demo"
 
 if (synqtLocal) {
     // Check out synqt-android-core as `android-core` and synqt-android-ui as `android-ui` (and synqt-android-card as
-    // `android-card`, for card mode) next to the demos repo.
+    // `android-card`, for card mode) next to the demos repo. The core-only edition needs only `android-core`.
     includeBuild("../../android-core") {
         dependencySubstitution { substitute(module("com.synqt:synqt-android-core")).using(project(":synqt-sdk-core")) }
     }
-    includeBuild("../../android-ui") {
+    if (!synqtCore) includeBuild("../../android-ui") {
         dependencySubstitution { substitute(module("com.synqt:synqt-android-ui")).using(project(":synqt-sdk-ui")) }
     }
     if (synqtCard) {

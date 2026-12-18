@@ -1,0 +1,5 @@
+# Copy to pubspec_overrides.yaml (gitignored) for the core edition from the SDK checkout next to this repo.
+# Needs synqt_ui removed from pubspec.yaml first (README, Editions); this file must not name synqt_ui.
+dependency_overrides:
+  synqt_core:
+    path: ../../flutter-core

@@ -10,9 +10,11 @@ dependencies:
   flutter:
     sdk: flutter
   http: ^1.2.2
-  # The released payment sheet from pub.dev (it brings synqt_core), as a real app uses it. To build from the checkout next to this repo instead:
-  # cp pubspec_overrides.local.yaml pubspec_overrides.yaml (rm it to go back). Card mode: see README.
-  synqt_ui: ^0.1.0
+  # The SDK packages from pub.dev, as a real app uses them. Core makes the API calls and works alone; UI adds the payment sheet.
+  # Card mode adds synqt_card (see README). To build from the checkouts next to this repo instead:
+  # cp pubspec_overrides.local.yaml pubspec_overrides.yaml (rm it to go back).
+  synqt_core: ^0.1.0 # models and API client
+  synqt_ui: ^0.1.0 # payment sheet and Payment Web App view
   url_launcher: ^6.3.0
 
 flutter:

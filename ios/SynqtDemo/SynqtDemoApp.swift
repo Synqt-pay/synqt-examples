@@ -1,6 +1,9 @@
-import SynqtSDK
+import SynqtCore // synqt-ios-core: the API client and models. An app that only calls SYNQT needs just this.
+#if canImport(SynqtUI)
+import SynqtUI // synqt-ios-ui: the payment sheet and the Payment Web App view; needs SynqtCore; not linked by SynqtDemoCore.xcodeproj
+#endif
 #if canImport(SynqtSDKCard)
-import SynqtSDKCard // the card add-on, linked only by SynqtDemoCard.xcodeproj
+import SynqtSDKCard // synqt-ios-card: the card fields, added on top of SynqtUI; linked only by SynqtDemoCard.xcodeproj
 #endif
 import SwiftUI
 import UIKit
@@ -65,15 +68,21 @@ struct DemoView: View {
                 Section {
                     action("Paste from script") { pasteFromScript() }
                     action("Get token with secret key") { try await tokenFromSecret() }
+                    #if canImport(SynqtUI)
                     action("Open Payment Web App") { try await payWithPaymentApp() }
+                    #endif
                     action("Available payment options") { try await loadOptions() }
                     action("Payment operators") { try await paymentOperators() }
                 }
                 Section("Direct API payment method") {
+                    #if canImport(SynqtUI)
                     Picker("Method", selection: $method) {
                         ForEach(methods, id: \.code) { Text($0.name ?? $0.code).tag($0.code) }
                     }
                     action("Enter details and pay (SDK sheet)") { try await payWithSheet() }
+                    #else
+                    action("Pay with OFFLINE (fixed dummy details)") { try await payFixed() }
+                    #endif
                     action("Get status") { "\(try await payin().status())" }
                 }
                 Section { Text(output).font(.system(.footnote, design: .monospaced)).textSelection(.enabled) }
@@ -91,6 +100,7 @@ struct DemoView: View {
         // Restarts whenever the payin on screen changes.
         .task(id: [environment.rawValue, value("idPayin"), value("token"), opened]) { await followStatus() }
         .task {
+            #if canImport(SynqtUI)
             // For screenshots without a token: `SIMCTL_CHILD_SYNQT_DEMO_SHEET=CAPITEC_PAY xcrun simctl launch …` opens
             // the sheet at once. Paying then fails with SYNQT's 401, shown in the sheet.
             guard let code = ProcessInfo.processInfo.environment["SYNQT_DEMO_SHEET"] else { return }
@@ -99,6 +109,7 @@ struct DemoView: View {
             method = code
             try? await Task.sleep(nanoseconds: 500_000_000) // let the window settle before presenting
             run { try await payWithSheet() }
+            #endif
         }
         // A direct-API GET redirect (bank login and the like); the Payment Web App uses the SDK's own presentPaymentApp.
         .sheet(item: $webURL) { url in
@@ -109,6 +120,30 @@ struct DemoView: View {
         }
     }
 
+    /// Core edition: one fixed method with dummy details, sent through the core client with no sheet.
+    private func payFixed() async throws -> String {
+        let payin = try payin()
+        // OFFLINE is the bank transfer the payer makes later from the instructions SYNQT returns.
+        // SYNQT also wants a bank for OFFLINE, so the first one it lists is sent.
+        guard let bank = try await payin.availablePaymentOptions().first(where: { $0.code == "OFFLINE" })?.operators.first else {
+            throw DemoError("SYNQT lists no bank for OFFLINE on this payin")
+        }
+        let method = PaymentMethod.offline(PaymentMethod.Offline(
+            paymentOperatorCode: bank.code,
+            emailAddress: "test@example.com",
+            customerName: PaymentMethod.PersonName(firstName: "Test", lastName: "Payer")))
+        opened = payin.id
+        let result: String
+        switch try await payin.create(method) {
+        case let .redirect(httpMethod, url, formData):
+            result = "Redirect \(httpMethod) \(url)\n\(formData)"
+        case let .instructions(paymentMethod, _):
+            result = "\(paymentMethod)"
+        }
+        return "\(await latestStatus(payin))\n\n\(result)"
+    }
+
+    #if canImport(SynqtUI)
     private func payWithSheet() async throws -> String {
         guard !method.isEmpty else { throw DemoError("No payment method yet. Tap \"Available payment options\" first.") }
         let payin = try payin()
@@ -156,6 +191,7 @@ struct DemoView: View {
         let how = result == .closed ? "Payment Web App closed by the payer." : "Payment Web App returned to the app."
         return "\(how)\n\n\(await latestStatus(payin))"
     }
+    #endif
 
     /// Keeps the status pill current: every 5 seconds until the status can no longer change.
     private func followStatus() async {
@@ -188,12 +224,21 @@ struct DemoView: View {
     private func latestStatus(_ payin: Payin) async -> String {
         do {
             let payinStatus = try await payin.status()
-            return "Status: \(payinStatus.status.rawValue)" + (payinStatus.failureReason.map { "\n\($0.payerMessage) (\($0.code))" } ?? "")
+            return "Status: \(payinStatus.status.rawValue)" + (payinStatus.failureReason.map { "\n\(failureText($0))" } ?? "")
         } catch let error as SynqtAPIError {
             return "Status unavailable: HTTP \(error.httpCode) " + error.errors.map(\.code).joined(separator: ", ")
         } catch {
             return "Status unavailable: could not reach SYNQT"
         }
+    }
+
+    /// The payer's wording from the UI package when it is linked, otherwise SYNQT's code.
+    private func failureText(_ reason: FailureReason) -> String {
+        #if canImport(SynqtUI)
+        return "\(reason.payerMessage) (\(reason.code))"
+        #else
+        return reason.code
+        #endif
     }
 
     /// The order being tested, from the fields on screen.
@@ -206,18 +251,25 @@ struct DemoView: View {
                                             returnURL: returnURL, callbackURL: callbackURL)
     }
 
+    #if canImport(SynqtUI)
     /// What the SDK sheet fills in for the payer, keyed by field path.
     private func prefill() -> [String: String] {
         ["emailAddress": value("emailAddress"), "customerName.firstName": value("firstName"), "customerName.lastName": value("lastName")]
             .filter { !$0.value.isEmpty }
     }
+    #endif
 
-    /// Fills the method picker with what SYNQT offers for this payin. A nil name means the SDK sheet can't show it.
+    /// Lists what SYNQT offers for this payin. With the UI package, the method picker takes the ones the sheet can show.
     private func loadOptions() async throws -> String {
         let options = try await payin().availablePaymentOptions()
+        #if canImport(SynqtUI)
         methods = options.filter { $0.name != nil }
         method = methods.first?.code ?? ""
-        return "\(methods.count) of \(options.count) offered methods can use the SDK sheet\n\n" + options.map { "\($0)" }.joined(separator: "\n")
+        let header = "\(methods.count) of \(options.count) offered methods can use the SDK sheet\n\n"
+        #else
+        let header = "\(options.count) offered methods\n\n"
+        #endif
+        return header + options.map { "\($0)" }.joined(separator: "\n")
     }
 
     /// Needs a token with GET /payment-operators: the secret-key button asks for it, a PAYIN_CREATE token does not have it.

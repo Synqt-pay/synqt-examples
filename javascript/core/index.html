@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synqt Web Demo (core edition)</title>
+<!-- Core edition: the API client only, with no payment sheet and no @synqt/ui. Served over http (python3 -m http.server
+     in demos/javascript, then open /core/), because browsers only load ES modules over http. -->
+<link rel="stylesheet" href="../demo.css">
+<!-- '@synqt/core' resolves to the package's ES module source, the way a bundler resolves it from its exports field. -->
+<script type="importmap">{"imports": {"@synqt/core": "./node_modules/@synqt/core/src/index.js"}}</script>
+</head>
+<body>
+<h1>Synqt Web Demo <span id="pill" role="status">No payin</span></h1>
+<p>Core edition: payment options, operators and status through the API client only. It pays with one fixed method (OFFLINE, the bank transfer) and has no sheet and no Payment Web App.</p>
+
+<fieldset>
+  <legend>Payin</legend>
+  <label for="environment">Environment</label>
+  <select id="environment"><option>sandbox</option><option>stable</option><option>live</option></select>
+  <label for="paste">Paste from script (output of ../scripts/sandbox-token.sh)</label>
+  <textarea id="paste" rows="3" placeholder='{"environment":"sandbox","merchantCode":"…","idPayin":"…","token":"…","amount":"100","currencyCode":"ZAR"}'></textarea>
+  <button id="usePaste">Use pasted details</button>
+  <label for="idPayin">Payin ID</label><input id="idPayin">
+  <label for="token">Token</label><input id="token">
+  <label for="amount">Amount</label><input id="amount" value="100.00">
+  <label for="currencyCode">Currency</label><input id="currencyCode" value="ZAR">
+  <label for="returnURL">Return URL (https)</label><input id="returnURL" type="url">
+  <label for="emailAddress">Customer email</label><input id="emailAddress" value="test@example.com">
+  <label for="firstName">Customer first name</label><input id="firstName" value="Test">
+  <label for="lastName">Customer last name</label><input id="lastName" value="Payer">
+</fieldset>
+
+<fieldset>
+  <legend>Pay</legend>
+  <button id="options">Available payment options</button>
+  <button id="operators">Payment operators</button>
+  <button id="pay">Pay with OFFLINE</button>
+  <button id="status">Get status</button>
+</fieldset>
+
+<pre id="output" aria-live="polite"></pre>
+
+<script src="demo.js" type="module"></script>
+</body>
+</html>

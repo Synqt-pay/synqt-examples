@@ -7,7 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		D0000000000000000000B001 /* SynqtSDK in Frameworks */ = {isa = PBXBuildFile; productRef = D0000000000000000000C001 /* SynqtSDK */; };
+		D0000000000000000000B001 /* SynqtUI in Frameworks */ = {isa = PBXBuildFile; productRef = D0000000000000000000C001 /* SynqtUI */; };
+		D0000000000000000000B003 /* SynqtCore in Frameworks */ = {isa = PBXBuildFile; productRef = D0000000000000000000C003 /* SynqtCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -23,7 +24,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D0000000000000000000B001 /* SynqtSDK in Frameworks */,
+				D0000000000000000000B003 /* SynqtCore in Frameworks */,
+				D0000000000000000000B001 /* SynqtUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -66,7 +68,8 @@
 			);
 			name = SynqtDemo;
 			packageProductDependencies = (
-				D0000000000000000000C001 /* SynqtSDK */,
+				D0000000000000000000C003 /* SynqtCore */,
+				D0000000000000000000C001 /* SynqtUI */,
 			);
 			productName = SynqtDemo;
 			productReference = D0000000000000000000A002 /* SynqtDemo.app */;
@@ -92,6 +95,7 @@
 			mainGroup = D0000000000000000000A001;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				D0000000000000000000L003 /* XCRemoteSwiftPackageReference "synqt-ios-core" */,
 				D0000000000000000000L001 /* XCRemoteSwiftPackageReference "synqt-ios-ui" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -220,13 +224,26 @@
 				minimumVersion = 0.1.0;
 			};
 		};
+		D0000000000000000000L003 /* XCRemoteSwiftPackageReference "synqt-ios-core" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/synqt-pay/synqt-ios-core.git";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.1.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		D0000000000000000000C001 /* SynqtSDK */ = {
+		D0000000000000000000C001 /* SynqtUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D0000000000000000000L001 /* XCRemoteSwiftPackageReference "synqt-ios-ui" */;
-			productName = SynqtSDK;
+			productName = SynqtUI;
+		};
+		D0000000000000000000C003 /* SynqtCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D0000000000000000000L003 /* XCRemoteSwiftPackageReference "synqt-ios-core" */;
+			productName = SynqtCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
