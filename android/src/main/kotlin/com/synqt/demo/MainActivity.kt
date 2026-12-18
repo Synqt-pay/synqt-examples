@@ -23,6 +23,7 @@ import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+// synqt-android-core: the API client and models. An app that only calls SYNQT needs just these.
 import com.synqt.sdk.CreatePayinResult
 import com.synqt.sdk.Money
 import com.synqt.sdk.Payin
@@ -31,10 +32,6 @@ import com.synqt.sdk.PaymentAppResult
 import com.synqt.sdk.PaymentOption
 import com.synqt.sdk.Synqt
 import com.synqt.sdk.SynqtException
-import com.synqt.sdk.name
-import com.synqt.sdk.payerMessage
-import com.synqt.sdk.presentPaymentApp
-import com.synqt.sdk.presentPaymentSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -133,14 +130,18 @@ class MainActivity : ComponentActivity() {
         }
         root.addView(secret)
         root.addView(action("Get token with secret key") { tokenFromSecret() })
-        root.addView(action("Open Payment Web App") { payWithPaymentApp() })
+        if (HAS_UI) root.addView(action("Open Payment Web App") { payWithPaymentApp() })
         root.addView(action("Available payment options") { loadOptions() })
         root.addView(action("Payment operators") { paymentOperators() })
-        root.addView(TextView(this).apply { text = "Direct API payment method" })
         methodPicker = Spinner(this).apply { id = 1200 }
         showMethods()
-        root.addView(methodPicker)
-        root.addView(action("Enter details and pay (SDK sheet)") { payWithSheet() })
+        if (HAS_UI) {
+            root.addView(TextView(this).apply { text = "Direct API payment method" })
+            root.addView(methodPicker)
+            root.addView(action("Enter details and pay (SDK sheet)") { payWithSheet() })
+        } else {
+            root.addView(action("Pay with OFFLINE (fixed, dummy details)") { payWithSheet() })
+        }
         root.addView(action("Get status") { payin().status().toString() })
         output = TextView(this).apply { setTextIsSelectable(true) }
         root.addView(output)
@@ -182,9 +183,9 @@ class MainActivity : ComponentActivity() {
 
     private suspend fun payWithSheet(): String {
         val method = state.methods.getOrNull(methodPicker.selectedItemPosition)?.code
-            ?: throw IllegalArgumentException("No payment method yet. Tap \"Available payment options\" first.")
+            ?: if (HAS_UI) throw IllegalArgumentException("No payment method yet. Tap \"Available payment options\" first.") else ""
         val payin = payin()
-        val sheetResult = payin.presentPaymentSheet(this, method, prefill(),
+        val sheetResult = payin.pay(this, method, prefill(),
             onPresented = { state.say("Payment sheet on screen.") },
             onPaymentStarted = {
                 opened(payin.id)
@@ -212,7 +213,7 @@ class MainActivity : ComponentActivity() {
             "accountName" to name,
             "paymentMethodCode" to (state.methods.getOrNull(methodPicker.selectedItemPosition)?.code ?: ""),
         ).filterValues { it.isNotEmpty() } + mapOf("allowCustomerDataChange" to "true", "optionsAvailable" to "true")
-        val appResult = payin.presentPaymentApp(this, value("merchantCode"), extra,
+        val appResult = payin.webApp(this, value("merchantCode"), extra,
             onPresented = {
                 opened(payin.id)
                 state.say("Payment Web App on screen.")
@@ -261,7 +262,7 @@ class MainActivity : ComponentActivity() {
     /** Where the payin stands once the sheet closes. For display only: an order is paid when the backend says so. */
     private suspend fun latestStatus(payin: Payin) = try {
         val payinStatus = payin.status()
-        "Status: ${payinStatus.status}" + (payinStatus.failureReason?.let { "\n${it.payerMessage(this@MainActivity)} (${it.code})" }
+        "Status: ${payinStatus.status}" + (payinStatus.failureReason?.let { "\n${failureText(it, this@MainActivity)}" }
             .orEmpty())
     } catch (error: SynqtException) {
         "Status unavailable: HTTP ${error.httpCode} " + error.errors.joinToString { it.code }
@@ -283,10 +284,10 @@ class MainActivity : ComponentActivity() {
         if (intent.dataString?.startsWith(RETURN_URL) == true) run { payin().status().toString() } // back from a direct-API redirect
         // For screenshots without a token: `adb shell am start -n com.synqt.demo/.MainActivity --es sheet CAPITEC_PAY`
         // opens the sheet at once. Paying then fails with SYNQT's 401, shown in the sheet.
-        intent.getStringExtra("sheet")?.let { code ->
+        if (HAS_UI) intent.getStringExtra("sheet")?.let { code ->
             fields.getValue("idPayin").setText("preview-1")
             fields.getValue("token").setText("preview")
-            run { payin().presentPaymentSheet(this, code, prefill())?.toString() ?: "Payment form closed without paying." }
+            run { payin().pay(this, code, prefill(), onPresented = {}, onPaymentStarted = {})?.toString() ?: "Payment form closed without paying." }
         }
     }
 
@@ -317,18 +318,17 @@ class MainActivity : ComponentActivity() {
     /** Fills the method dropdown with what SYNQT offers for this payin. A null name means the SDK sheet can't show it. */
     private suspend fun loadOptions(): String {
         val options = payin().availablePaymentOptions()
-        state.methods = options.filter { it.name(this) != null }
+        state.methods = options.filter { methodLabel(it, this) != null }
         showMethods()
-        return "${state.methods.size} of ${options.size} offered methods can use the SDK sheet\n\n" + options.joinToString(
-            "\n"
-        )
+        val summary = if (HAS_UI) "${state.methods.size} of ${options.size} offered methods can use the SDK sheet\n\n" else ""
+        return summary + options.joinToString("\n")
     }
 
     private fun showMethods() {
         methodPicker.adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_dropdown_item,
-            state.methods.map { it.name(this) })
+            state.methods.map { methodLabel(it, this) })
     }
 
     /** Needs a token with GET /payment-operators: the secret-key button asks for it, a PAYIN_CREATE token does not have it. */

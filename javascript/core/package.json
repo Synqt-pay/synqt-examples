@@ -1,0 +1,11 @@
+{
+  "name": "synqt-web-core-demo",
+  "private": true,
+  "description": "The SYNQT Web SDK core edition: the API client only, no payment sheet and no @synqt/ui. `npm install` uses the published @synqt/core, `npm run local` links the checkout in ../../../javascript-core.",
+  "scripts": {
+    "local": "npm install --no-save ../../../javascript-core"
+  },
+  "dependencies": {
+    "@synqt/core": "^0.1.0"
+  }
+}

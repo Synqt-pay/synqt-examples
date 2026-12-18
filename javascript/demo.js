@@ -1,4 +1,8 @@
 // The demo's behaviour. Each button shows how to call one part of the SDK; see the README for the full steps.
+// The page loads one script, @synqt/ui's bundle, which carries both packages and exposes them as SynqtSDK:
+//   @synqt/core: the API client and models (Synqt, Payin, Money, environments). An app that only calls SYNQT needs just this.
+//   @synqt/ui: adds presentPaymentSheet, presentPaymentApp and Synqt.directPaymentMethods (payment sheet, Payment Web App).
+// With a bundler, import from '@synqt/core' for the first and '@synqt/ui' for the second. There is no card package on the web.
 const {Synqt, Money} = SynqtSDK;
 
 const byId = (id) => document.getElementById(id);

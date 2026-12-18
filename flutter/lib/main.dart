@@ -4,7 +4,14 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
-import 'package:synqt_ui/synqt_ui.dart';
+import 'package:synqt_core/synqt_core.dart'; // synqt_core: the API client and models. An app that only calls SYNQT needs just this.
+// synqt_ui: the payment sheet and Payment Web App view. It also re-exports synqt_core, so `show` keeps the two apart here.
+import 'package:synqt_ui/synqt_ui.dart'
+    show
+        FailureReasonMessage,
+        PayinSheet,
+        PaymentAppClosed,
+        PaymentOptionName;
 import 'package:url_launcher/url_launcher.dart';
 
 // The Payment Web App rejects non-https returnUrls; presentPaymentApp catches this one before it loads.
