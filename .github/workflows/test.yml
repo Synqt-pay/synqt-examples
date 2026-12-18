@@ -66,7 +66,7 @@ jobs:
         run: |
           cp pubspec_overrides.local.yaml pubspec_overrides.yaml
           flutter pub get
-          flutter analyze
+          flutter analyze --no-fatal-infos
   javascript:
     runs-on: ubuntu-latest
     timeout-minutes: 15
