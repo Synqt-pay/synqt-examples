@@ -2,7 +2,7 @@
 
 Example apps for the Synqt payment SDKs, one folder per platform: `android/`, `ios/`, `flutter/` and `javascript/` (web). Each is a plain test screen for trying payins against Synqt's Sandbox, and its code shows how to call each part of the SDK: the payment sheet, the hosted Payment Web App and following a payin's status.
 
-The examples install the public SDK packages (0.1.0), the way a merchant's app does, with no token or account:
+The examples install the public SDK packages (0.3.1), the way a merchant's app does, with no token or account:
 
 Every platform's SDK is three packages, and the demos declare and import each one separately, so you can see which part of the app needs which:
 
@@ -160,7 +160,7 @@ The three share one source folder; the UI-only code is behind `#if canImport(Syn
 
 ### 1. Open the project
 
-Install Xcode 15 or later (the SDK is tested with Xcode 27.1). Open `ios/SynqtDemo.xcodeproj`. It installs the public package `synqt-ios-ui` (0.1.0) and its dependency `synqt-ios-core` from GitHub, with no account needed.
+Install Xcode 15 or later (the SDK is tested with Xcode 27.1). Open `ios/SynqtDemo.xcodeproj`. It installs the public package `synqt-ios-ui` (0.3.1) and its dependency `synqt-ios-core` from GitHub, with no account needed.
 
 To build from the `ios-ui` and `ios-core` checkouts next to this repo instead, open `ios/SynqtDemoLocal.xcworkspace`. Its `Local/` folder links to the checkout under the published package name, so Xcode uses it in place of the released package. Open the `.xcodeproj` again to go back. From a terminal, use `-workspace SynqtDemoLocal.xcworkspace` in place of `-project SynqtDemo.xcodeproj`. Pick the `SynqtDemo` scheme and an iPhone or iPad simulator (an iPad shows the sheet as a centred card), or a device with your own signing team.
 
@@ -236,7 +236,7 @@ The demo's `pubspec.yaml` lists `synqt_core` and `synqt_ui` separately, and `lib
 | UI (default) | `lib/main.dart` | `synqt_core` and `synqt_ui` |
 | Card | `card/main.dart` | `synqt_core`, `synqt_ui` and `synqt_card` |
 
-The core edition needs `synqt_ui` out of the build, so run `flutter pub remove synqt_ui`, then `flutter run -t core/main.dart` (for the checkouts, `cp pubspec_overrides.core.yaml pubspec_overrides.yaml` first). Go back with `flutter pub add synqt_ui:^0.1.0` and `flutter analyze core` checks it while `synqt_ui` is removed. These commands change `pubspec.yaml`, so check `git diff` before committing.
+The core edition needs `synqt_ui` out of the build, so run `flutter pub remove synqt_ui`, then `flutter run -t core/main.dart` (for the checkouts, `cp pubspec_overrides.core.yaml pubspec_overrides.yaml` first). Go back with `flutter pub add synqt_ui:^0.3.1` and `flutter analyze core` checks it while `synqt_ui` is removed. These commands change `pubspec.yaml`, so check `git diff` before committing.
 
 1. Generate the platform folders once: `cd flutter && flutter create --org com.synqt --platforms=ios,android .` (they are not committed). The app then installs as `com.synqt.synqt_demo` on Android and `com.synqt.synqtDemo` on iOS. Delete the `README.md` and `test/` that `flutter create` adds, and add the INTERNET permission to `android/app/src/main/AndroidManifest.xml`.
 2. The demo installs `synqt_ui` from pub.dev, which brings `synqt_core`. To build from the `flutter-ui` and `flutter-core` checkouts next to this repo instead, run `cp pubspec_overrides.local.yaml pubspec_overrides.yaml && flutter pub get` in `flutter/`; delete `pubspec_overrides.yaml` and run `flutter pub get` to go back. It's gitignored.
@@ -250,7 +250,7 @@ The core edition needs `synqt_ui` out of the build, so run `flutter pub remove s
 Card mode needs access to Synqt's private card add-on (`synqt-pay/synqt-flutter-card`), for PCI DSS compliant merchants. It is a separate entry point, `card/main.dart`, which turns the add-on on and then starts the same demo. It sits outside `lib/` and analysis, so the demo builds without the add-on. In `flutter/`:
 
 ```sh
-flutter pub add synqt_card --git-url=git@github.com:synqt-pay/synqt-flutter-card.git --git-ref=v0.1.0
+flutter pub add synqt_card --git-url=git@github.com:synqt-pay/synqt-flutter-card.git --git-ref=v0.3.1
 flutter run -t card/main.dart
 ```
 

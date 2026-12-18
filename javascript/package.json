@@ -6,7 +6,7 @@
     "local": "(cd ../../javascript-core && npm install) && (cd ../../javascript-ui && npm install --no-save ../javascript-core && npm run build) && npm install --no-save ../../javascript-core ../../javascript-ui"
   },
   "dependencies": {
-    "@synqt/core": "^0.1.0",
-    "@synqt/ui": "^0.1.0"
+    "@synqt/core": "^0.3.1",
+    "@synqt/ui": "^0.3.1"
   }
 }

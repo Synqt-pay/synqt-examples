@@ -1,7 +1,7 @@
 name: synqt_demo
 description: Test screen for the SYNQT Flutter SDK, the counterpart of the iOS and Android demos.
 publish_to: none
-version: 0.1.0
+version: 0.3.1
 
 environment:
   sdk: ">=3.9.0 <4.0.0"
@@ -13,8 +13,8 @@ dependencies:
   # The SDK packages from pub.dev, as a real app uses them. Core makes the API calls and works alone; UI adds the payment sheet.
   # Card mode adds synqt_card (see README). To build from the checkouts next to this repo instead:
   # cp pubspec_overrides.local.yaml pubspec_overrides.yaml (rm it to go back).
-  synqt_core: ^0.1.0 # models and API client
-  synqt_ui: ^0.1.0 # payment sheet and Payment Web App view
+  synqt_core: ^0.3.1 # models and API client
+  synqt_ui: ^0.3.1 # payment sheet and Payment Web App view
   url_launcher: ^6.3.0
 
 flutter:

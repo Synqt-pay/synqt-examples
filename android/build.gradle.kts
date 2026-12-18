@@ -39,13 +39,13 @@ dependencies {
     // The SDK packages. Core makes the API calls and works alone. UI adds the payment sheet and brings core; card adds
     // CARD to the sheet and brings UI. The core edition leaves UI out entirely.
     // With synqt.local=true, settings.gradle.kts builds them from the checkouts instead.
-    implementation("com.synqt:synqt-android-core:0.1.0") // models and API client (Payin, Synqt, Money, PaymentOption)
+    implementation("com.synqt:synqt-android-core:0.3.1") // models and API client (Payin, Synqt, Money, PaymentOption)
     if (synqtCard) {
-        "baseImplementation"("com.synqt:synqt-android-ui:0.1.0") // payment sheet and Payment Web App view (presentPaymentSheet, presentPaymentApp)
-        "cardImplementation"("com.synqt:synqt-android-ui:0.1.0") // the same UI package, which the card add-on needs too
-        "cardImplementation"("com.synqt:synqt-android-card:0.1.0") // card fields, private (SynqtCard.enable)
+        "baseImplementation"("com.synqt:synqt-android-ui:0.3.1") // payment sheet and Payment Web App view (presentPaymentSheet, presentPaymentApp)
+        "cardImplementation"("com.synqt:synqt-android-ui:0.3.1") // the same UI package, which the card add-on needs too
+        "cardImplementation"("com.synqt:synqt-android-card:0.3.1") // card fields, private (SynqtCard.enable)
     } else if (!synqtCore) {
-        implementation("com.synqt:synqt-android-ui:0.1.0") // payment sheet and Payment Web App view (presentPaymentSheet, presentPaymentApp)
+        implementation("com.synqt:synqt-android-ui:0.3.1") // payment sheet and Payment Web App view (presentPaymentSheet, presentPaymentApp)
     }
     implementation(libs.androidx.activity) // ComponentActivity, which keeps the ViewModel through a rebuild
     implementation(libs.androidx.lifecycle.viewmodel.ktx) // viewModelScope
