@@ -1,0 +1,94 @@
+name: Tests
+
+# Runs on every branch push, so a new branch is tested straight away. Docs-only pushes are skipped. Public repo, so the
+# runner minutes are free; the timeout and the cancel-in-progress rule keep a stuck or superseded run short.
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['**.md', 'docs/**']
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: demos
+      - uses: actions/checkout@v7
+        with:
+          repository: synqt-pay/synqt-android-core
+          path: android-core
+      - uses: actions/checkout@v7
+        with:
+          repository: synqt-pay/synqt-android-ui
+          path: android-ui
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Accept Android SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Build the UI edition and the core edition, from the SDK checkouts
+        working-directory: demos/android
+        run: |
+          ./gradlew assembleDebug -q -Psynqt.local=true
+          ./gradlew assembleDebug -q -Psynqt.local=true -Psynqt.core=true
+  flutter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: demos
+      - uses: actions/checkout@v7
+        with:
+          repository: synqt-pay/synqt-flutter-core
+          path: flutter-core
+      - uses: actions/checkout@v7
+        with:
+          repository: synqt-pay/synqt-flutter-ui
+          path: flutter-ui
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Analyze the UI edition, from the SDK checkouts
+        working-directory: demos/flutter
+        run: |
+          cp pubspec_overrides.local.yaml pubspec_overrides.yaml
+          flutter pub get
+          flutter analyze --no-fatal-infos
+  javascript:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: demos
+      - uses: actions/checkout@v7
+        with:
+          repository: synqt-pay/synqt-js-core
+          path: javascript-core
+      - uses: actions/checkout@v7
+        with:
+          repository: synqt-pay/synqt-js-ui
+          path: javascript-ui
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build from the SDK checkouts and check the pages' scripts
+        working-directory: demos/javascript
+        run: |
+          npm run local
+          test -s node_modules/@synqt/ui/dist/synqt.min.js
+          node --check demo.js
+          node --check core/demo.js
